@@ -1,0 +1,105 @@
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[project]
+name = "langchain-aperiodic"
+version = "0.1.0"
+description = "An integration package connecting Aperiodic and LangChain: point-in-time market data for perpetual futures on Binance, OKX and Hyperliquid"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Aperiodic", email = "info@aperiodic.io" }]
+requires-python = ">=3.11,<4.0"
+keywords = [
+    "langchain",
+    "langgraph",
+    "agents",
+    "tools",
+    "aperiodic",
+    "market-data",
+    "perpetual-futures",
+    "funding-rate",
+    "open-interest",
+    "order-flow",
+    "market-microstructure",
+    "binance",
+    "okx",
+    "hyperliquid",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Financial :: Investment",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+dependencies = [
+    "langchain-core>=1.0.0,<2.0.0",
+    "aperiodic[pandas]>=4.5.0,<5.0.0",
+    "pandas>=2.0.0",
+    "httpx>=0.25.0",
+    "pydantic>=2.7.4,<3.0.0",
+]
+
+[project.urls]
+Homepage = "https://aperiodic.io"
+Documentation = "https://github.com/aperiodic-io/langchain-aperiodic#readme"
+Repository = "https://github.com/aperiodic-io/langchain-aperiodic"
+Issues = "https://github.com/aperiodic-io/langchain-aperiodic/issues"
+Changelog = "https://github.com/aperiodic-io/langchain-aperiodic/releases"
+
+[dependency-groups]
+test = [
+    "pytest>=9.0.0,<10.0.0",
+    "pytest-asyncio>=1.0.0,<2.0.0",
+    "pytest-socket>=0.7.0,<1.0.0",
+    "langchain-tests==1.2.0",
+]
+test_integration = []
+lint = ["ruff>=0.17.0,<0.18.0"]
+typing = [
+    "mypy>=2.4.0,<2.5.0",
+    "pandas-stubs>=2.2.0",
+]
+dev = [{ include-group = "test" }, { include-group = "lint" }, { include-group = "typing" }]
+
+[tool.poetry]
+packages = [{ include = "langchain_aperiodic" }]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.ruff]
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "T201", "UP", "B"]
+
+[tool.mypy]
+disallow_untyped_defs = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+# The aperiodic SDK ships no type information (no py.typed marker).
+module = ["aperiodic", "aperiodic.*"]
+ignore_missing_imports = true
+
+[tool.coverage.run]
+omit = ["tests/*"]
+
+[tool.pytest.ini_options]
+addopts = "--strict-markers --strict-config --durations=5"
+markers = [
+    "compile: mark placeholder test used to compile integration tests without running them",
+    "integration: calls the live Aperiodic API (deselect with -m 'not integration' when offline)",
+    "requires_key: needs APERIODIC_API_KEY; skipped without it",
+]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
